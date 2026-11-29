@@ -777,7 +777,8 @@ pub fn on_key(key: Key, down: bool) -> bool {
             s.selected = matches.get(next).copied();
             emit(&s);
         }
-        Key::Enter => {
+        // Space works like Enter here; in search it types a space.
+        Key::Enter | Key::Char(' ') => {
             if let Some(id) = selected_hint(&s) { switch_to(&mut s, id); }
         }
         Key::Back => {
@@ -1326,6 +1327,19 @@ mod tests {
         assert!(super::on_key(Key::Slash, true), "swallowed in search too");
         let mut s = super::STATE.lock().unwrap();
         assert_eq!(s.search.as_ref().unwrap().query, "");
+        super::close(&mut s);
+    }
+
+    #[test]
+    fn space_is_enter_in_hint_mode() {
+        let _guard = STATE_TEST.lock().unwrap();
+        let mut s = super::STATE.lock().unwrap();
+        super::close(&mut s);
+        s.open = true;
+        drop(s);
+        assert!(super::on_key(Key::Char(' '), true), "Space is swallowed like Enter");
+        let mut s = super::STATE.lock().unwrap();
+        assert_eq!(s.typed, "", "Space is not typed as a hint");
         super::close(&mut s);
     }
 

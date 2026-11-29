@@ -72,6 +72,7 @@ All downloads are on the [Releases page](https://github.com/HayzDev/keytab/relea
 | Backspace | undo a typed letter / query character |
 | ↑ ↓ or **Alt+K / Alt+J** | move the selection in either mode |
 | Enter | focus the selected window in either mode |
+| Space | same as Enter in hint mode (in search it types a space) |
 | Delete | ask to close the selected window; press again to confirm. In the hint dialog: reset to default |
 | `\` | set a hint for this one window (lives as long as the window) |
 | `\|` | set a hint for every window of this app (saved to disk) |
