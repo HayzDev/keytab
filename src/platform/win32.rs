@@ -17,7 +17,7 @@ use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::UI::Accessibility::HWINEVENTHOOK;
-use windows::Win32::UI::HiDpi::GetDpiForWindow;
+use windows::Win32::UI::HiDpi::{GetDpiForMonitor, GetDpiForWindow, MDT_EFFECTIVE_DPI};
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
@@ -374,11 +374,15 @@ pub fn show(_overlay: &WebviewWindow) {
         // Centered sideways on the active window's monitor, top edge at 22% of its height.
         // The height follows the card (`layout`), so it grows downward from there.
         let mut mi = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
-        let mut win = RECT::default();
-        let _ = GetMonitorInfoW(MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTOPRIMARY), &mut mi);
-        let _ = GetWindowRect(h, &mut win);
+        let monitor = MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTOPRIMARY);
+        let _ = GetMonitorInfoW(monitor, &mut mi);
+        // The card's width (640 CSS px, index.html) at this monitor's scale. The window's own
+        // width is still at the scale of the monitor it was last shown on.
+        let (mut dpi, mut dpi_y) = (96, 96);
+        let _ = GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi, &mut dpi_y);
+        let width = 640 * dpi as i32 / 96;
         let w = mi.rcWork;
-        let x = w.left + (w.right - w.left - (win.right - win.left)) / 2;
+        let x = w.left + (w.right - w.left - width) / 2;
         let y = w.top + (w.bottom - w.top) * 22 / 100;
         let _ = SetWindowPos(h, Some(HWND_TOPMOST), x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
         let _ = ShowWindowAsync(h, SW_SHOWNOACTIVATE);
