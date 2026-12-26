@@ -46,13 +46,14 @@
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; background: transparent; overflow: hidden; user-select: none; }
   /* Windows sizes the window to the card (win32::layout), keeping its top edge, so the
-     card grows downward instead of jumping. Its height must not depend on the window's. */
+     card grows downward instead of jumping. Its size must not depend on the window's: with
+     width: 100%, moving to a monitor with another scale made the two resize each other forever. */
   body {
     font: 14px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     color: var(--text);
   }
   #card {
-    position: relative; width: 100%; display: flex; flex-direction: column;
+    position: relative; width: 640px; display: flex; flex-direction: column;
     /* A faint top sheen reads as glass without thinning the tint (text contrast on light backdrops). */
     background: linear-gradient(rgba(255, 255, 255, 0.045), transparent 120px), var(--card); border: 1px solid var(--edge); border-radius: 8px; overflow: hidden;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
